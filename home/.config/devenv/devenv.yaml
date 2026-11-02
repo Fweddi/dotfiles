@@ -1,0 +1,9 @@
+plugins:
+  vscode:
+    - "GitHub.copilot"
+  intellij:
+    - "com.github.copilot"
+dotfiles:
+  repository: "https://github.com/Fweddi/dotfiles"
+  targetPath: "~/dotfiles"
+  installCommand: "./install-devcontainer.sh"

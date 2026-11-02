@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Run by devenv inside the devcontainer, from this repo's root.
+set -euo pipefail
+
+DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+sudo apt-get update -y
+sudo apt-get install -y vim
+
+# The Debian ~/.bashrc sources ~/.bash_aliases if it exists.
+cp "$DOTFILES_DIR/home/.bash_aliases" ~/.bash_aliases
+
+# Copilot CLI reads global instructions from here.
+mkdir -p ~/.copilot
+ln -sf "$DOTFILES_DIR/copilot/copilot-instructions.md" ~/.copilot/copilot-instructions.md

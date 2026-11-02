@@ -20,7 +20,7 @@ Check which design system a project already uses before adding UI, and don't mix
 If the Figma MCP is available, inspect the design before writing UI code.
 - Identify the design system from the Figma file's libraries (`get_libraries`). Stand files subscribe to "Stand: Colour/Typography/Spacing/Size/Radius/Grid" libraries, and "Stand: Editorial tool Design System" holds the components. Core, Web and Apps libraries belong to the reader-facing system (Source).
 - Use `get_variable_defs` on a node to read its variable bindings, and `get_design_context` for structure.
-- Map Figma variables to the project's tokens instead of copying raw values. For Stand they are CSS variables with the Figma name flattened, e.g. `fill/accent-strong` → `--semantic-colors-fill-accent-strong`, `spacing-12` → `--base-spacing-12-px`. Check the installed package for the exact name.
+- Map Figma variables to the project's tokens instead of copying raw values. Stand tokens are CSS variables with a `--semantic-colors-` or `--base-` prefix, but the rest of the name is not always a direct flattening, e.g. `fill/accent-strong` → `--semantic-colors-fill-accent-strong`, `spacing-12` → `--base-spacing-12-px`, `corner-radius-4` → `--base-radius-corner4-px`, `size/14-px` → `--base-typography-size-14-px`. Always grep the installed package for the exact name.
 - Map Figma components to existing Stand or Source components first. Only build custom ones when none fit.
 - Never hard-code hex values, px sizes or font stacks from Figma. If a value has no matching token, flag it.
 - Stand/Source win on components and tokens, Figma wins on layout and content.

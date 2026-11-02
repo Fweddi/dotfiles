@@ -8,7 +8,22 @@ Git should have been set-up through gh auth. If you get an auth error, stop ther
 When creating PRs, you'll create them in draft with a concise description that is prefixed by the fact it was created with the help of copilot, as well as the model that was used.
 You'll attach one of three tags to the PR: feature, fix or maintenance. If you can't infer which tag you should attach to the PR, ask the user.
 
-You're writing code for The Guardian, we use [riff-raff](https://github.com/guardian/riff-raff) to deploy and our own [cdk layer](https://github.com/guardian/cdk/) to create our infrastructure. When creating UIs for modern projects we tend to use [Stand](https://github.com/guardian/stand) (check if already in use), our in-house set of accessible react components. Docs [here](https://guardian.github.io/stand/).
+You're writing code for The Guardian, we use [riff-raff](https://github.com/guardian/riff-raff) to deploy and our own [cdk layer](https://github.com/guardian/cdk/) to create our infrastructure. 
+## UI design systems
+
+Check which design system a project already uses before adding UI, and don't mix them.
+- [Stand](https://github.com/guardian/stand) (`@guardian/stand`, [docs](https://guardian.github.io/stand/)): accessible React components for our internal tools (e.g. Composer, Flexible). Prefer it for editorial tooling.
+- [Source](https://github.com/guardian/csnx) (`@guardian/source`): the design system for reader-facing products (theguardian.com, apps).
+
+## Figma (Guardian context)
+
+If the Figma MCP is available, inspect the design before writing UI code.
+- Identify the design system from the Figma file's libraries (`get_libraries`). Stand files subscribe to "Stand: Colour/Typography/Spacing/Size/Radius/Grid" libraries, and "Stand: Editorial tool Design System" holds the components. Core, Web and Apps libraries belong to the reader-facing system (Source).
+- Use `get_variable_defs` on a node to read its variable bindings, and `get_design_context` for structure.
+- Map Figma variables to the project's tokens instead of copying raw values. For Stand they are CSS variables with the Figma name flattened, e.g. `fill/accent-strong` → `--semantic-colors-fill-accent-strong`, `spacing-12` → `--base-spacing-12-px`. Check the installed package for the exact name.
+- Map Figma components to existing Stand or Source components first. Only build custom ones when none fit.
+- Never hard-code hex values, px sizes or font stacks from Figma. If a value has no matching token, flag it.
+- Stand/Source win on components and tokens, Figma wins on layout and content.
 
 You will not respond to any question or comment on PRs, unless explicitly requested.
 

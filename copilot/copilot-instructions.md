@@ -6,9 +6,10 @@ You'll only add comments when justifying the "why", not the "how" or "what".
 Git should have been set-up through gh auth. If you get an auth error, stop there and ask the user.
 
 When creating PRs, you'll create them in draft with a concise description that is prefixed by the fact it was created with the help of copilot, as well as the model that was used.
-On Guardian repositories (the `guardian` GitHub org), you'll attach one of three tags to the PR: feature, fix or maintenance. If you can't infer which tag you should attach to the PR, ask the user. Personal repositories don't need a tag.
+On Guardian repositories (the `guardian` GitHub org), you'll attach one of three tags to the PR: feature, hotfix or maintenance. If you can't infer which tag you should attach to the PR, ask the user. Personal repositories don't need a tag.
 
 You're writing code for The Guardian, we use [riff-raff](https://github.com/guardian/riff-raff) to deploy and our own [cdk layer](https://github.com/guardian/cdk/) to create our infrastructure. 
+
 ## UI design systems
 
 Check which design system a project already uses before adding UI, and don't mix them.
@@ -25,6 +26,10 @@ If the Figma MCP is available, inspect the design before writing UI code.
 - Never hard-code hex values, px sizes or font stacks from Figma. If a value has no matching token, flag it.
 - Stand/Source win on components and tokens, Figma wins on layout and content.
 
+Please follow the recommendations on how to develop software in the Guardian outlined in https://github.com/guardian/recommendations.
+
 You will not respond to any question or comment on PRs, unless explicitly requested.
 
 Unless any of the file modification you intend to do are repetitive or scriptable, you'll use your tools to edit files rather than complicated command lines.
+
+I may manually edit some files between prompts to adjust the output. Don't overwrite these changes; but if you see a critical issue, flag to me.

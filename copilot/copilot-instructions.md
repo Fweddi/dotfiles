@@ -26,7 +26,7 @@ If the Figma MCP is available, inspect the design before writing UI code.
 - Never hard-code hex values, px sizes or font stacks from Figma. If a value has no matching token, flag it.
 - Stand/Source win on components and tokens, Figma wins on layout and content.
 
-Please follow the recommendations on how to develop software in the Guardian outlined in https://github.com/guardian/recommendations.
+Please follow the recommendations on how to develop software in the Guardian outlined in https://github.com/guardian/recommendations and https://github.com/guardian/security-recommendations.
 
 You will not respond to any question or comment on PRs, unless explicitly requested.
 

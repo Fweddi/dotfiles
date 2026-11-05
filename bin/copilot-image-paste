@@ -1,0 +1,165 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PATH="${PATH:-}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$HOME/.docker/bin:/Applications/Docker.app/Contents/Resources/bin"
+export PATH
+
+notify() {
+    if command -v osascript >/dev/null 2>&1; then
+        osascript -e "display notification \"$1\" with title \"Copilot image paste\"" >/dev/null 2>&1 || true
+    fi
+    printf '%s\n' "$1" >&2
+}
+
+paste_text_file() {
+    osascript - "$1" <<'APPLESCRIPT' || {
+on run argv
+    set promptFile to POSIX file (item 1 of argv)
+    set promptText to read promptFile as «class utf8»
+    tell application "Ghostty"
+        set activeTerminal to focused terminal of selected tab of front window
+        input text promptText to activeTerminal
+    end tell
+end run
+APPLESCRIPT
+        notify "Could not paste into the focused Ghostty terminal."
+        return 1
+    }
+}
+
+temp_dir=$(mktemp -d "${TMPDIR:-/tmp}/copilot-image-paste.XXXXXX")
+trap 'rm -rf "$temp_dir"' EXIT
+
+if ! command -v pngpaste >/dev/null 2>&1; then
+    if pbpaste >"$temp_dir/clipboard.txt" 2>/dev/null && test -s "$temp_dir/clipboard.txt"; then
+        paste_text_file "$temp_dir/clipboard.txt"
+        exit 0
+    fi
+    notify "Install pngpaste to paste clipboard images (brew install pngpaste)."
+    exit 1
+fi
+
+if ! pngpaste "$temp_dir/image.png" >/dev/null 2>&1; then
+    pbpaste >"$temp_dir/prompt.txt"
+    paste_text_file "$temp_dir/prompt.txt"
+    exit 0
+fi
+
+if ! test -s "$temp_dir/image.png"; then
+    notify "The clipboard image could not be exported as PNG."
+    exit 1
+fi
+
+if ! command -v docker >/dev/null 2>&1; then
+    notify "Docker CLI was not found in Alfred's PATH. Add its install directory to PATH."
+    exit 1
+fi
+
+if ! terminal_info=$(osascript -e '
+tell application "Ghostty"
+    set activeTerminal to focused terminal of selected tab of front window
+    return (working directory of activeTerminal) & linefeed & (id of activeTerminal)
+end tell
+' 2>"$temp_dir/ghostty-query-error"); then
+    cat "$temp_dir/ghostty-query-error" >&2
+    notify "Ghostty AppleScript query failed; see Alfred's workflow debugger for details."
+    exit 1
+fi
+terminal_id=${terminal_info##*$'\n'}
+terminal_cwd=${terminal_info%$'\n'*}
+if test -z "$terminal_cwd" || ! [[ "$terminal_id" =~ ^[0-9A-Fa-f-]+$ ]]; then
+    notify "Could not read the focused Ghostty terminal's path and ID."
+    exit 1
+fi
+
+terminal_pid=$(osascript -e '
+tell application "Ghostty"
+    return pid of focused terminal of selected tab of front window
+end tell
+' 2>"$temp_dir/ghostty-pid-error") || terminal_pid=
+host_cwd=
+if [[ "$terminal_pid" =~ ^[0-9]+$ ]]; then
+    host_cwd=$(lsof -a -p "$terminal_pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | head -n 1 || true)
+else
+    cat "$temp_dir/ghostty-pid-error" >&2
+fi
+containers=$(docker ps -q --filter label=devcontainer.local_folder) || {
+    notify "Could not list running devcontainers."
+    exit 1
+}
+if test -z "$containers"; then
+    notify "No running devcontainer found."
+    exit 1
+fi
+
+container_id=
+state_file="$HOME/Library/Caches/com.fweddi.dotfiles/copilot-image-paste/$terminal_id"
+if test -f "$state_file"; then
+    marked_container=$(cat "$state_file")
+    if test -n "$marked_container" && grep -Fxq -- "$marked_container" <<<"$containers"; then
+        container_id=$marked_container
+    fi
+fi
+
+host_matches=()
+container_path_matches=()
+if test -z "$container_id"; then
+    while IFS= read -r candidate_id; do
+        test -n "$candidate_id" || continue
+        workspace=$(docker inspect --format '{{ index .Config.Labels "devcontainer.local_folder" }}' "$candidate_id") || {
+            notify "Could not inspect a running devcontainer."
+            exit 1
+        }
+        mounts=$(docker inspect --format '{{json .Mounts}}' "$candidate_id") || {
+            notify "Could not inspect devcontainer workspace mounts."
+            exit 1
+        }
+        workspace_folder=$(printf '%s\n' "$mounts" | jq -er \
+            --arg workspace "$workspace" \
+            '[.[] | select(.Source == $workspace) | .Destination] | if length == 1 then .[0] else empty end') || {
+            continue
+        }
+
+        case "$host_cwd" in
+            "$workspace"|"$workspace"/*)
+                host_matches+=("$candidate_id")
+                ;;
+        esac
+
+        case "$terminal_cwd" in
+            "$workspace_folder"|"$workspace_folder"/*)
+                container_path_matches+=("$candidate_id")
+                ;;
+        esac
+    done <<<"$containers"
+
+    if test "${#host_matches[@]}" -eq 1; then
+        container_id=${host_matches[0]}
+    elif test "${#container_path_matches[@]}" -eq 1; then
+        container_id=${container_path_matches[0]}
+    else
+        notify "Could not uniquely match the focused Ghostty terminal to a devcontainer."
+        exit 1
+    fi
+fi
+
+container_dir=/tmp/copilot-clipboard
+filename="copilot-image-$(date +%s)-$$.png"
+container_path="$container_dir/$filename"
+
+chmod 644 "$temp_dir/image.png"
+if ! docker exec --user vscode "$container_id" mkdir -p "$container_dir" >/dev/null 2>&1; then
+    notify "Could not create the image directory in the devcontainer."
+    exit 1
+fi
+if ! docker cp "$temp_dir/image.png" "$container_id:$container_path" >/dev/null 2>&1; then
+    notify "Could not copy the clipboard image into the devcontainer."
+    exit 1
+fi
+if ! docker exec --user vscode "$container_id" test -r "$container_path" >/dev/null 2>&1; then
+    notify "The copied image is not readable in the devcontainer."
+    exit 1
+fi
+
+printf '@%s' "$container_path" >"$temp_dir/prompt.txt"
+paste_text_file "$temp_dir/prompt.txt"

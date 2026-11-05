@@ -5,3 +5,6 @@ set -euo pipefail
 
 mkdir -p ~/.config/devenv
 ln -sf "$PWD/home/.config/devenv/devenv.yaml" ~/.config/devenv/devenv.yaml
+
+mkdir -p ~/.local/bin
+ln -sf "$PWD/bin/copilot-image-paste" ~/.local/bin/copilot-image-paste

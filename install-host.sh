@@ -8,3 +8,6 @@ ln -sf "$PWD/home/.config/devenv/devenv.yaml" ~/.config/devenv/devenv.yaml
 
 mkdir -p ~/.local/bin
 ln -sf "$PWD/bin/copilot-image-paste" ~/.local/bin/copilot-image-paste
+
+mkdir -p ~/.hammerspoon
+ln -sf "$PWD/home/.hammerspoon/init.lua" ~/.hammerspoon/init.lua

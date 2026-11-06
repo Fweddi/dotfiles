@@ -67,8 +67,8 @@ end tell
 fi
 terminal_id=${terminal_info##*$'\n'}
 terminal_cwd=${terminal_info%$'\n'*}
-if test -z "$terminal_cwd" || ! [[ "$terminal_id" =~ ^[0-9A-Fa-f-]+$ ]]; then
-    notify "Could not read the focused Ghostty terminal's path and ID."
+if test -z "$terminal_id" || ! [[ "$terminal_id" =~ ^[A-Za-z0-9_-]+$ ]]; then
+    notify "Could not read the focused Ghostty terminal's ID."
     exit 1
 fi
 
@@ -103,6 +103,10 @@ fi
 
 host_matches=()
 container_path_matches=()
+# Shells started with docker exec report no working directory, so a lone devcontainer is the best guess
+if test -z "$container_id" && test "$(wc -l <<<"$containers")" -eq 1; then
+    container_id=$containers
+fi
 if test -z "$container_id"; then
     while IFS= read -r candidate_id; do
         test -n "$candidate_id" || continue

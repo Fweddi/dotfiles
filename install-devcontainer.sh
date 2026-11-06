@@ -21,3 +21,4 @@ ln -sf "$DOTFILES_DIR/copilot/instructions/writing-style.instructions.md" ~/.cop
 # Copilot CLI loads personal skills from here.
 mkdir -p ~/.copilot/skills
 ln -sfn "$DOTFILES_DIR/copilot/skills/simplify-goal" ~/.copilot/skills/simplify-goal
+ln -sf "$DOTFILES_DIR/copilot/mcp-config.json" ~/.copilot/mcp-config.json

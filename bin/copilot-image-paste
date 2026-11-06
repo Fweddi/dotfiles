@@ -11,7 +11,22 @@ notify() {
     printf '%s\n' "$1" >&2
 }
 
+# The frontmost app's bundle ID is passed in by the Hammerspoon hotkey
+app=${1:-com.mitchellh.ghostty}
+
 paste_text_file() {
+    if test "$app" = com.microsoft.VSCode; then
+        # Plain text is passed through by the hotkey, so only the image path gets here
+        osascript - "$(cat "$1")" <<'APPLESCRIPT' || {
+on run argv
+    tell application "System Events" to keystroke (item 1 of argv)
+end run
+APPLESCRIPT
+            notify "Could not type into VS Code."
+            return 1
+        }
+        return 0
+    fi
     osascript - "$1" <<'APPLESCRIPT' || {
 on run argv
     set promptFile to POSIX file (item 1 of argv)
@@ -51,37 +66,42 @@ if ! test -s "$temp_dir/image.png"; then
 fi
 
 if ! command -v docker >/dev/null 2>&1; then
-    notify "Docker CLI was not found in Alfred's PATH. Add its install directory to PATH."
+    notify "Docker CLI was not found in the hotkey's PATH. Add its install directory to PATH."
     exit 1
 fi
 
-if ! terminal_info=$(osascript -e '
-tell application "Ghostty"
-    set activeTerminal to focused terminal of selected tab of front window
-    return (working directory of activeTerminal) & linefeed & (id of activeTerminal)
-end tell
-' 2>"$temp_dir/ghostty-query-error"); then
-    cat "$temp_dir/ghostty-query-error" >&2
-    notify "Ghostty AppleScript query failed; see Alfred's workflow debugger for details."
-    exit 1
-fi
-terminal_id=${terminal_info##*$'\n'}
-terminal_cwd=${terminal_info%$'\n'*}
-if test -z "$terminal_id" || ! [[ "$terminal_id" =~ ^[A-Za-z0-9_-]+$ ]]; then
-    notify "Could not read the focused Ghostty terminal's ID."
-    exit 1
-fi
-
-terminal_pid=$(osascript -e '
-tell application "Ghostty"
-    return pid of focused terminal of selected tab of front window
-end tell
-' 2>"$temp_dir/ghostty-pid-error") || terminal_pid=
+terminal_id=
+terminal_cwd=
 host_cwd=
-if [[ "$terminal_pid" =~ ^[0-9]+$ ]]; then
-    host_cwd=$(lsof -a -p "$terminal_pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | head -n 1 || true)
-else
-    cat "$temp_dir/ghostty-pid-error" >&2
+if test "$app" = com.mitchellh.ghostty; then
+    if ! terminal_info=$(osascript -e '
+    tell application "Ghostty"
+        set activeTerminal to focused terminal of selected tab of front window
+        return (working directory of activeTerminal) & linefeed & (id of activeTerminal)
+    end tell
+    ' 2>"$temp_dir/ghostty-query-error"); then
+        cat "$temp_dir/ghostty-query-error" >&2
+        notify "Ghostty AppleScript query failed."
+        exit 1
+    fi
+    terminal_id=${terminal_info##*$'\n'}
+    terminal_cwd=${terminal_info%$'\n'*}
+    if test -z "$terminal_id" || ! [[ "$terminal_id" =~ ^[A-Za-z0-9_-]+$ ]]; then
+        notify "Could not read the focused Ghostty terminal's ID."
+        exit 1
+    fi
+
+    terminal_pid=$(osascript -e '
+    tell application "Ghostty"
+        return pid of focused terminal of selected tab of front window
+    end tell
+    ' 2>"$temp_dir/ghostty-pid-error") || terminal_pid=
+    host_cwd=
+    if [[ "$terminal_pid" =~ ^[0-9]+$ ]]; then
+        host_cwd=$(lsof -a -p "$terminal_pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | head -n 1 || true)
+    else
+        cat "$temp_dir/ghostty-pid-error" >&2
+    fi
 fi
 containers=$(docker ps -q --filter label=devcontainer.local_folder) || {
     notify "Could not list running devcontainers."
@@ -94,7 +114,7 @@ fi
 
 container_id=
 state_file="$HOME/Library/Caches/com.fweddi.dotfiles/copilot-image-paste/$terminal_id"
-if test -f "$state_file"; then
+if test -n "$terminal_id" && test -f "$state_file"; then
     marked_container=$(cat "$state_file")
     if test -n "$marked_container" && grep -Fxq -- "$marked_container" <<<"$containers"; then
         container_id=$marked_container

@@ -10,6 +10,7 @@ On the host, run `./install-host.sh` from the repo root to link `~/.config/deven
 - `home/.bash_aliases`: shell settings copied into the container
 - `copilot/copilot-instructions.md`: linked to `~/.copilot/copilot-instructions.md` (global Copilot CLI instructions)
 - `copilot/instructions/writing-style.instructions.md`: linked to `~/.copilot/instructions/`; copied from [guardian/agentsy](https://github.com/guardian/agentsy/blob/main/instructions/writing-style.instructions.md)
+- `copilot/skills/simplify-goal/SKILL.md`: linked to `~/.copilot/skills/simplify-goal`; copied from [guardian/agentsy](https://github.com/guardian/agentsy/blob/main/skills/simplify-goal/SKILL.md)
 - `bin/copilot-image-paste`: linked to `~/.local/bin`; pastes a clipboard image into Copilot CLI running in a devcontainer (needs Ghostty with `macos-applescript = true`, and `brew install pngpaste`)
 - `bin/figma-tree`: linked to `~/.local/bin`; lists every folder and file below the given Figma team IDs (needs `FIGMA_TOKEN` with `folders:read`, and `jq`)
 - `figma/team-ids-*.txt`: Figma team IDs per workspace (P&E: 29 teams, copied from the directory page's LiveGraph websocket); use with `figma-tree $(cat figma/team-ids-pe.txt)`. `948177472674418059` is "00 Source: The Guardian Design system"

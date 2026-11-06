@@ -17,3 +17,7 @@ ln -sf "$DOTFILES_DIR/copilot/copilot-instructions.md" ~/.copilot/copilot-instru
 # Copilot CLI also loads every *.instructions.md in this directory.
 mkdir -p ~/.copilot/instructions
 ln -sf "$DOTFILES_DIR/copilot/instructions/writing-style.instructions.md" ~/.copilot/instructions/writing-style.instructions.md
+
+# Copilot CLI loads personal skills from here.
+mkdir -p ~/.copilot/skills
+ln -sfn "$DOTFILES_DIR/copilot/skills/simplify-goal" ~/.copilot/skills/simplify-goal

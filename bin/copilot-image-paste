@@ -156,7 +156,8 @@ if ! docker exec --user vscode "$container_id" mkdir -p "$container_dir" >/dev/n
     notify "Could not create the image directory in the devcontainer."
     exit 1
 fi
-if ! docker cp "$temp_dir/image.png" "$container_id:$container_path" >/dev/null 2>&1; then
+if ! docker exec -i --user vscode "$container_id" sh -c 'cat > "$1" && chmod 644 "$1"' _ "$container_path" <"$temp_dir/image.png" 2>"$temp_dir/copy-error"; then
+    cat "$temp_dir/copy-error" >&2
     notify "Could not copy the clipboard image into the devcontainer."
     exit 1
 fi

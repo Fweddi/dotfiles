@@ -13,3 +13,7 @@ cp "$DOTFILES_DIR/home/.bash_aliases" ~/.bash_aliases
 # Copilot CLI reads global instructions from here.
 mkdir -p ~/.copilot
 ln -sf "$DOTFILES_DIR/copilot/copilot-instructions.md" ~/.copilot/copilot-instructions.md
+
+# Copilot CLI also loads every *.instructions.md in this directory.
+mkdir -p ~/.copilot/instructions
+ln -sf "$DOTFILES_DIR/copilot/instructions/writing-style.instructions.md" ~/.copilot/instructions/writing-style.instructions.md

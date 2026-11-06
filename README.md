@@ -9,6 +9,7 @@ On the host, run `./install-host.sh` from the repo root to link `~/.config/deven
 - `home/.config/devenv/devenv.yaml`: personal devenv config (plugins and this dotfiles repo)
 - `home/.bash_aliases`: shell settings copied into the container
 - `copilot/copilot-instructions.md`: linked to `~/.copilot/copilot-instructions.md` (global Copilot CLI instructions)
+- `copilot/instructions/writing-style.instructions.md`: linked to `~/.copilot/instructions/`; copied from [guardian/agentsy](https://github.com/guardian/agentsy/blob/main/instructions/writing-style.instructions.md)
 - `bin/copilot-image-paste`: linked to `~/.local/bin`; pastes a clipboard image into Copilot CLI running in a devcontainer (needs Ghostty with `macos-applescript = true`, and `brew install pngpaste`)
 - `home/.hammerspoon/init.lua`: linked to `~/.hammerspoon/init.lua`; binds Cmd-V in Ghostty and VS Code to the script (`brew install --cask hammerspoon`, then grant it Accessibility access)
 - `install-devcontainer.sh`: run by devenv inside the container

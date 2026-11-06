@@ -14,17 +14,18 @@ You're writing code for The Guardian, we use [riff-raff](https://github.com/guar
 
 Check which design system a project already uses before adding UI, and don't mix them.
 - [Stand](https://github.com/guardian/stand) (`@guardian/stand`, [docs](https://guardian.github.io/stand/)): accessible React components for our internal tools (e.g. Composer, Flexible). Prefer it for editorial tooling.
-- [Source](https://github.com/guardian/csnx) (`@guardian/source`): the design system for reader-facing products (theguardian.com, apps).
+- [Pulse](https://github.com/guardian/csnx/tree/main/libs/%40guardian/pulse) (`@guardian/pulse`, in the `guardian/csnx` monorepo): the design-token-powered product system that replaces Source for reader-facing products (theguardian.com, apps). Use it for new work; its tokens are CSS custom properties selected with data attributes, usable from CSS and CSS-in-JS.
+- [Source](https://github.com/guardian/csnx) (`@guardian/source`): the previous reader-facing design system. Keep using it only in projects that already depend on it, and prefer Pulse when migrating.
 
 ## Figma (Guardian context)
 
 If the Figma MCP is available, inspect the design before writing UI code.
-- Identify the design system from the Figma file's libraries (`get_libraries`). Stand files subscribe to "Stand: Colour/Typography/Spacing/Size/Radius/Grid" libraries, and "Stand: Editorial tool Design System" holds the components. Core, Web and Apps libraries belong to the reader-facing system (Source).
+- Identify the design system from the Figma file's libraries (`get_libraries`). Stand files subscribe to "Stand: Colour/Typography/Spacing/Size/Radius/Grid" libraries, and "Stand: Editorial tool Design System" holds the components. Core, Web and Apps libraries belong to the previous reader-facing system (Source); check the libraries for Pulse ones before assuming Source. Pulse files subscribe to "◎ Pulse global: Colour primitives", "◎ Pulse global: Spacing, padding, radius" and "◎ Pulse global: Typography primitives" libraries, with semantic files such as "Pulse: Fronts semantic". The Pulse work lives in the "Pulse - WIP" folder of the "00 Source: The Guardian Design system" team.
 - Use `get_variable_defs` on a node to read its variable bindings, and `get_design_context` for structure.
 - Map Figma variables to the project's tokens instead of copying raw values. Stand tokens are CSS variables with a `--semantic-colors-` or `--base-` prefix, but the rest of the name is not always a direct flattening, e.g. `fill/accent-strong` → `--semantic-colors-fill-accent-strong`, `spacing-12` → `--base-spacing-12-px`, `corner-radius-4` → `--base-radius-corner4-px`, `size/14-px` → `--base-typography-size-14-px`. Always grep the installed package for the exact name.
-- Map Figma components to existing Stand or Source components first. Only build custom ones when none fit.
+- Map Figma components to existing Stand, Pulse or Source components first. Only build custom ones when none fit.
 - Never hard-code hex values, px sizes or font stacks from Figma. If a value has no matching token, flag it.
-- Stand/Source win on components and tokens, Figma wins on layout and content.
+- Stand/Pulse/Source win on components and tokens, Figma wins on layout and content.
 
 Please follow the recommendations on how to develop software in the Guardian outlined in https://github.com/guardian/recommendations and https://github.com/guardian/security-recommendations.
 

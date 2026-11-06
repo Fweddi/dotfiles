@@ -1,15 +1,35 @@
--- Cmd-V in Ghostty runs copilot-image-paste, which pastes text as normal when the clipboard has no image
+-- Cmd-V in Ghostty or VS Code runs copilot-image-paste when the clipboard holds an image
 local script = os.getenv("HOME") .. "/.local/bin/copilot-image-paste"
+local apps = { ["com.mitchellh.ghostty"] = true, ["com.microsoft.VSCode"] = true }
 
-local pasteHotkey = hs.hotkey.new({ "cmd" }, "v", function()
+local function clipboardHasImage()
+  for _, uti in ipairs(hs.pasteboard.contentTypes() or {}) do
+    if uti == "public.png" or uti == "public.tiff" then return true end
+  end
+  return false
+end
+
+local pasteHotkey
+pasteHotkey = hs.hotkey.new({ "cmd" }, "v", function()
+  local app = hs.application.frontmostApplication()
+  local bundleID = app:bundleID()
+
+  -- VS Code can't take text from the script, so let it handle plain pastes itself
+  if bundleID == "com.microsoft.VSCode" and not clipboardHasImage() then
+    pasteHotkey:disable()
+    hs.eventtap.keyStroke({ "cmd" }, "v", 0, app)
+    pasteHotkey:enable()
+    return
+  end
+
   hs.task.new(script, function(code, _, stderr)
     if code ~= 0 then print("copilot-image-paste failed (" .. code .. "): " .. stderr) end
-  end):start()
+  end, { bundleID }):start()
 end)
 
--- Only intercept Cmd-V while Ghostty is frontmost
+-- Only intercept Cmd-V while a supported app is frontmost
 local function sync(app)
-  if app and app:bundleID() == "com.mitchellh.ghostty" then
+  if app and apps[app:bundleID()] then
     pasteHotkey:enable()
   else
     pasteHotkey:disable()
@@ -21,5 +41,5 @@ watcher = hs.application.watcher.new(function(_, event, app)
 end)
 watcher:start()
 
--- Ghostty may already be frontmost when the config loads
+-- The app may already be frontmost when the config loads
 sync(hs.application.frontmostApplication())

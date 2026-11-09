@@ -5,7 +5,7 @@ You'll only add comments when justifying the "why", not the "how" or "what".
 
 Git should have been set-up through gh auth. If you get an auth error, stop there and ask the user.
 
-When creating PRs, you'll create them in draft with a concise description that is prefixed by the fact it was created with the help of copilot, as well as the model that was used.
+When creating PRs, you'll create them in draft with a concise description. At the bottom of the description, under a markdown horizontal line (`___`), add a line stating it was created with the help of Copilot, as well as the model that was used.
 On Guardian repositories (the `guardian` GitHub org), you'll attach one of three tags to the PR: feature, hotfix or maintenance. If you can't infer which tag you should attach to the PR, ask the user. Personal repositories don't need a tag.
 
 You're writing code for The Guardian, we use [riff-raff](https://github.com/guardian/riff-raff) to deploy and our own [cdk layer](https://github.com/guardian/cdk/) to create our infrastructure. 

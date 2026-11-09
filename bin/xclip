@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# xclip stand-in for headless devcontainers: copies stdin to the host clipboard
+# via an OSC 52 escape sequence, so tools like `gh` can find a "clipboard utility".
+# Pasting (-o) isn't supported.
+for arg in "$@"; do
+  [[ "$arg" == -o || "$arg" == -out ]] && exit 1
+done
+printf '\033]52;c;%s\a' "$(base64 | tr -d '\n')" > /dev/tty

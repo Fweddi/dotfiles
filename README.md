@@ -14,6 +14,7 @@ On the host, run `./install-host.sh` from the repo root to link `~/.config/deven
 - `copilot/mcp-config.json`: linked to `~/.copilot/mcp-config.json` (Figma MCP server; OAuth login is still needed in each new container)
 - `bin/copilot-image-paste`: linked to `~/.local/bin`; pastes a clipboard image into Copilot CLI running in a devcontainer (needs Ghostty with `macos-applescript = true`, and `brew install pngpaste`)
 - `bin/figma-tree`: linked to `~/.local/bin`; lists every folder and file below the given Figma team IDs (needs `FIGMA_TOKEN` with `folders:read`, and `jq`)
+- `bin/xclip`: linked to `~/.local/bin` in the container; copies stdin to the host clipboard via OSC 52 (no display needed), so `gh auth login` can copy its one-time code
 - `figma/team-ids-*.txt`: Figma team IDs per workspace (P&E: 29 teams, copied from the directory page's LiveGraph websocket); use with `figma-tree $(cat figma/team-ids-pe.txt)`. `948177472674418059` is "00 Source: The Guardian Design system"
 - `home/.hammerspoon/init.lua`: linked to `~/.hammerspoon/init.lua`; binds Cmd-V in Ghostty and VS Code to the script (`brew install --cask hammerspoon`, then grant it Accessibility access)
 - `install-devcontainer.sh`: run by devenv inside the container

@@ -8,6 +8,7 @@ Git should have been set-up through gh auth. If you get an auth error, stop ther
 When creating PRs, you'll create them in draft with a concise description. At the bottom of the description, under a markdown horizontal line (`___`), add a line stating it was created with the help of Copilot, as well as the model that was used.
 On Guardian repositories (the `guardian` GitHub org), you'll attach one of three tags to the PR: feature, hotfix or maintenance. If you can't infer which tag you should attach to the PR, ask the user. Personal repositories don't need a tag.
 For stacked or dependent PRs, use the `pr-stack` skill. Don't add a "This PR is part of a stack" note to PR descriptions, GitHub already shows the stack navigation.
+When mentioning an issue or PR, check which repository it belongs to before linking it. For any repository other than the one you're working in, write the full `owner/repo#123` form or the full URL, never a bare `#123`, which links to the wrong repository.
 
 You're writing code for The Guardian, we use [riff-raff](https://github.com/guardian/riff-raff) to deploy and our own [cdk layer](https://github.com/guardian/cdk/) to create our infrastructure. 
 

@@ -21,6 +21,7 @@ ln -sf "$DOTFILES_DIR/copilot/instructions/writing-style.instructions.md" ~/.cop
 # Copilot CLI loads personal skills from here.
 mkdir -p ~/.copilot/skills
 ln -sfn "$DOTFILES_DIR/copilot/skills/simplify-goal" ~/.copilot/skills/simplify-goal
+ln -sfn "$DOTFILES_DIR/copilot/skills/socratic-tutor" ~/.copilot/skills/socratic-tutor
 ln -sf "$DOTFILES_DIR/copilot/mcp-config.json" ~/.copilot/mcp-config.json
 
 # gh and others copy to the clipboard via xclip, which can't work without a display.

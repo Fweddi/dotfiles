@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
-# xclip stand-in for headless devcontainers: copies stdin to the host clipboard
-# via an OSC 52 escape sequence, so tools like `gh` can find a "clipboard utility".
+# xclip stand-in for headless devcontainers, so tools like `gh` can find a "clipboard utility".
+# Copies stdin to the Mac clipboard through the clipboard-listener running on the Mac, and
+# falls back to an OSC 52 escape sequence when the listener isn't reachable.
 # Pasting (-o) isn't supported.
 for arg in "$@"; do
   [[ "$arg" == -o || "$arg" == -out ]] && exit 1
 done
-printf '\033]52;c;%s\a' "$(base64 | tr -d '\n')" > /dev/tty
+
+URL="${CLIPBOARD_LISTENER_URL:-http://host.docker.internal:8766}"
+text="$(cat)"
+
+if printf '%s' "$text" | curl -fsS -m 5 -X POST --data-binary @- "$URL/copy" > /dev/null 2>&1; then
+    exit 0
+fi
+printf '\033]52;c;%s\a' "$(printf '%s' "$text" | base64 | tr -d '\n')" > /dev/tty

@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+// Run on the Mac (not in the devcontainer). Receives text from `xclip` in the
+// container and puts it on the Mac clipboard with pbcopy, for terminals that
+// ignore the OSC 52 escape sequence (such as IntelliJ's).
+"use strict";
+
+const { spawn } = require("child_process");
+const { createListener, readBody, log } = require("./lib/host-listener");
+
+const port = Number(process.env.CLIPBOARD_PORT || 8766);
+
+function pbcopy(text) {
+  return new Promise((resolve, reject) => {
+    const child = spawn("pbcopy", [], { stdio: ["pipe", "ignore", "ignore"] });
+    child.on("error", reject);
+    child.on("close", (code) => (code === 0 ? resolve() : reject(new Error(`pbcopy exited ${code}`))));
+    child.stdin.end(text);
+  });
+}
+
+const server = createListener({
+  "GET /health": async () => [200, { ok: true }],
+  "POST /copy": async (req) => {
+    const text = await readBody(req, 1000000);
+    await pbcopy(text);
+    log(`copied ${text.length} chars`);
+    return [200, { copied: text.length }];
+  },
+});
+
+server.listen(port, "127.0.0.1", () => log(`clipboard-listener on http://127.0.0.1:${port}`));

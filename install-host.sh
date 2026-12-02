@@ -15,3 +15,4 @@ ln -sf "$PWD/home/.hammerspoon/init.lua" ~/.hammerspoon/init.lua
 ln -sf "$PWD/bin/figma-sync" ~/.local/bin/figma-sync
 
 ln -sf "$PWD/bin/voice-listener" ~/.local/bin/voice-listener
+ln -sf "$PWD/bin/clipboard-listener" ~/.local/bin/clipboard-listener

@@ -8,11 +8,11 @@
 // Optional config: ~/.config/voice-listener/config.json, e.g. {"voice": "Reuben", "speed": 0}
 "use strict";
 
-const http = require("http");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawn, execFile } = require("child_process");
+const { createListener, readBody, log } = require("./lib/host-listener");
 
 const configPath = path.join(os.homedir(), ".config", "voice-listener", "config.json");
 let fileConfig = {};
@@ -33,8 +33,6 @@ const config = {
   player: process.env.VOICE_PLAYER || "afplay",
   sayCommand: process.env.VOICE_SAY_COMMAND || "say",
 };
-
-const log = (...args) => console.log(new Date().toISOString().slice(11, 19), ...args);
 
 function getApiKey() {
   if (process.env.GRADIUM_API_KEY) return Promise.resolve(process.env.GRADIUM_API_KEY);
@@ -162,49 +160,22 @@ function clean(text) {
   return t;
 }
 
-function readBody(req) {
-  return new Promise((resolve, reject) => {
-    const chunks = [];
-    let size = 0;
-    req.on("data", (c) => {
-      size += c.length;
-      if (size > 100000) {
-        reject(new Error("body too large"));
-        req.destroy();
-      } else chunks.push(c);
-    });
-    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
-    req.on("error", reject);
-  });
-}
-
-const server = http.createServer(async (req, res) => {
-  const send = (code, obj) => {
-    res.writeHead(code, { "Content-Type": "application/json" });
-    res.end(JSON.stringify(obj));
-  };
-  try {
-    if (req.method === "GET" && req.url === "/health") {
-      return send(200, { ok: true, voice: config.voice, hasKey: Boolean(await getApiKey()) });
-    }
-    if (req.method === "POST" && req.url === "/stop") {
-      queue.length = 0;
-      if (current) current.kill();
-      return send(200, { stopped: true });
-    }
-    if (req.method === "POST" && req.url === "/speak") {
-      let text = await readBody(req);
-      if ((req.headers["content-type"] || "").includes("json")) text = JSON.parse(text).text || "";
-      text = clean(text);
-      if (!text) return send(400, { error: "no text" });
-      queue.push(text);
-      work();
-      return send(202, { queued: queue.length });
-    }
-    send(404, { error: "not found" });
-  } catch (err) {
-    send(400, { error: err.message });
-  }
+const server = createListener({
+  "GET /health": async () => [200, { ok: true, voice: config.voice, hasKey: Boolean(await getApiKey()) }],
+  "POST /stop": async () => {
+    queue.length = 0;
+    if (current) current.kill();
+    return [200, { stopped: true }];
+  },
+  "POST /speak": async (req) => {
+    let text = await readBody(req);
+    if ((req.headers["content-type"] || "").includes("json")) text = JSON.parse(text).text || "";
+    text = clean(text);
+    if (!text) return [400, { error: "no text" }];
+    queue.push(text);
+    work();
+    return [202, { queued: queue.length }];
+  },
 });
 
 if (process.argv[2] === "--voices") {

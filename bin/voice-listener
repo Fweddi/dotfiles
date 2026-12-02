@@ -46,8 +46,7 @@ function getApiKey() {
 }
 
 // `voice-listener --voices [text]` prints catalogue voices (optionally filtered) and exits.
-if (process.argv[2] === "--voices") {
-  const filter = (process.argv[3] || "").toLowerCase();
+async function listVoices(filter) {
   const res = await fetch(`${config.apiBase}/voices/?include_catalog=true&limit=500`, {
     headers: { "x-api-key": await getApiKey() },
   });
@@ -57,10 +56,11 @@ if (process.argv[2] === "--voices") {
   }
   for (const v of await res.json()) {
     const line = JSON.stringify(v);
-    if (line.toLowerCase().includes(filter)) console.log(line);
+    if (line.toLowerCase().includes(filter.toLowerCase())) console.log(line);
   }
   process.exit(0);
 }
+
 
 let voiceIdPromise = null;
 
@@ -207,9 +207,13 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(config.port, "127.0.0.1", async () => {
-  log(`voice-listener on http://127.0.0.1:${config.port}, voice "${config.voice}"`);
-  if (!(await getApiKey())) {
-    log("WARNING: no Gradium API key found, so replies will use the macOS `say` fallback.");
-  }
-});
+if (process.argv[2] === "--voices") {
+  listVoices(process.argv[3] || "");
+} else {
+  server.listen(config.port, "127.0.0.1", async () => {
+    log(`voice-listener on http://127.0.0.1:${config.port}, voice "${config.voice}"`);
+    if (!(await getApiKey())) {
+      log("WARNING: no Gradium API key found, so replies will use the macOS `say` fallback.");
+    }
+  });
+}

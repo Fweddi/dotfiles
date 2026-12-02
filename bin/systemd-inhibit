@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# systemd-inhibit stand-in for devcontainers. Copilot CLI's /keep-alive (/caffeinate) runs
+# `systemd-inhibit ... <command>` to stop sleep, but sleeping here means the Mac sleeping, so
+# this asks the keep-awake-listener on the Mac to run `caffeinate` while the command runs
+# (or until this script is killed, when there is no command).
+
+URL="${KEEP_AWAKE_LISTENER_URL:-http://host.docker.internal:8767}"
+HOLD_SECONDS=120
+
+# Skip the options, which are either --name=value or --name value, to find the command to run.
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --version | --help | -h | --list) exit 0 ;;
+        --what | --who | --why | --mode) shift 2 ;;
+        --*) shift ;;
+        *) break ;;
+    esac
+done
+
+post() { curl -fsS -m 5 -X POST -H 'Content-Type: application/json' -d "${2:-{\}}" "$URL/$1" > /dev/null 2>&1; }
+
+if ! post hold "{\"seconds\":$HOLD_SECONDS}"; then
+    echo "systemd-inhibit: could not reach the keep-awake listener at $URL. Start keep-awake-listener on the Mac." >&2
+    exit 1
+fi
+
+# The listener lets go by itself after HOLD_SECONDS, so keep renewing it while this runs.
+(while sleep $((HOLD_SECONDS / 2)); do post hold "{\"seconds\":$HOLD_SECONDS}"; done) &
+renewer=$!
+trap 'kill $renewer $child 2>/dev/null; post release' EXIT
+trap 'exit 143' TERM INT HUP
+
+# Run in the background and wait, so a TERM is handled straight away instead of after the command ends.
+if [ $# -gt 0 ]; then
+    "$@" &
+else
+    sleep infinity &
+fi
+child=$!
+wait $child

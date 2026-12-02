@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+// Run on the Mac (not in the devcontainer). Keeps the Mac awake with `caffeinate`
+// while the container's `systemd-inhibit` stand-in asks it to.
+// A hold lasts only `seconds` unless it is renewed, so a crashed container can't keep the Mac awake.
+"use strict";
+
+const { spawn } = require("child_process");
+const { createListener, readBody, log } = require("./lib/host-listener");
+
+const port = Number(process.env.KEEP_AWAKE_PORT || 8767);
+
+let current = null;
+
+function release() {
+  if (current) current.kill();
+  current = null;
+}
+
+function hold(seconds) {
+  release();
+  const child = spawn("caffeinate", ["-i", "-t", String(seconds)], { stdio: "ignore" });
+  child.on("error", (err) => log(`caffeinate failed: ${err.message}`));
+  child.on("close", () => {
+    if (current === child) current = null;
+  });
+  current = child;
+}
+
+const server = createListener({
+  "GET /health": async () => [200, { ok: true, holding: Boolean(current) }],
+  "POST /hold": async (req) => {
+    const seconds = Math.min(Math.max(Number(JSON.parse(await readBody(req)).seconds) || 120, 1), 3600);
+    if (!current) log(`keeping the Mac awake (renewed every ${seconds}s)`);
+    hold(seconds);
+    return [200, { holding: seconds }];
+  },
+  "POST /release": async () => {
+    if (current) log("released");
+    release();
+    return [200, { holding: 0 }];
+  },
+});
+
+process.on("exit", release);
+process.on("SIGINT", () => process.exit(0));
+process.on("SIGTERM", () => process.exit(0));
+
+server.listen(port, "127.0.0.1", () => log(`keep-awake-listener on http://127.0.0.1:${port}`));

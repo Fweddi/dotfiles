@@ -38,3 +38,6 @@ ln -sf "$DOTFILES_DIR/bin/handover-sync" ~/.local/bin/handover-sync
 # `speak` plays text on the Mac through the voice-listener; the voice-tutor skill uses it.
 ln -sf "$DOTFILES_DIR/bin/speak" ~/.local/bin/speak
 ln -sfn "$DOTFILES_DIR/copilot/skills/voice-tutor" ~/.copilot/skills/voice-tutor
+
+# Copilot CLI's /keep-alive runs systemd-inhibit; this stand-in keeps the Mac awake through the keep-awake-listener instead.
+ln -sf "$DOTFILES_DIR/bin/systemd-inhibit" ~/.local/bin/systemd-inhibit

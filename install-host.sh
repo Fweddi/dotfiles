@@ -16,3 +16,4 @@ ln -sf "$PWD/bin/figma-sync" ~/.local/bin/figma-sync
 
 ln -sf "$PWD/bin/voice-listener" ~/.local/bin/voice-listener
 ln -sf "$PWD/bin/clipboard-listener" ~/.local/bin/clipboard-listener
+ln -sf "$PWD/bin/keep-awake-listener" ~/.local/bin/keep-awake-listener

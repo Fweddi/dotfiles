@@ -22,6 +22,7 @@ ln -sf "$DOTFILES_DIR/copilot/instructions/writing-style.instructions.md" ~/.cop
 mkdir -p ~/.copilot/skills
 ln -sfn "$DOTFILES_DIR/copilot/skills/simplify-goal" ~/.copilot/skills/simplify-goal
 ln -sfn "$DOTFILES_DIR/copilot/skills/socratic-tutor" ~/.copilot/skills/socratic-tutor
+ln -sfn "$DOTFILES_DIR/copilot/skills/handover" ~/.copilot/skills/handover
 ln -sf "$DOTFILES_DIR/copilot/mcp-config.json" ~/.copilot/mcp-config.json
 
 # gh and others copy to the clipboard via xclip, which can't work without a display.

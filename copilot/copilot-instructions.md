@@ -21,6 +21,8 @@ Check which design system a project already uses before adding UI, and don't mix
 
 ## Figma (Guardian context)
 
+Private Figma reference notes (team IDs, file tree, design system and token notes) live in `~/figma-notes`. The first time a task involves Figma in a session, run `figma-sync` (clones or updates that repo; needs `gh` to be authenticated, so skip silently if `gh auth status` fails), then read the relevant notes from `~/figma-notes` before looking things up elsewhere.
+
 If the Figma MCP is available, inspect the design before writing UI code.
 - When editing in Figma, never edit anything in place, including your own earlier clones: clone the latest version for every edit (each change gets a fresh clone) so every previous version stays intact.
 - Identify the design system from the Figma file's libraries (`get_libraries`). Stand files subscribe to "Stand: Colour/Typography/Spacing/Size/Radius/Grid" libraries, and "Stand: Editorial tool Design System" holds the components. Core, Web and Apps libraries belong to the previous reader-facing system (Source); check the libraries for Pulse ones before assuming Source. Pulse files subscribe to "◎ Pulse global: Colour primitives", "◎ Pulse global: Spacing, padding, radius" and "◎ Pulse global: Typography primitives" libraries, with semantic files such as "Pulse: Fronts semantic". The Pulse work lives in the "Pulse - WIP" folder of the "00 Source: The Guardian Design system" team.

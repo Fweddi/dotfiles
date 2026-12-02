@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Speak text through the Mac's speakers via the voice-listener running on the Mac.
+# Usage: speak "text to say"   (or pipe text in)   |   speak --stop
+set -euo pipefail
+
+URL="${VOICE_LISTENER_URL:-http://host.docker.internal:8765}"
+
+if [ "${1:-}" = "--stop" ]; then
+    curl -fsS -m 5 -X POST "$URL/stop" > /dev/null
+    exit 0
+fi
+
+if [ $# -gt 0 ]; then
+    text="$*"
+else
+    text="$(cat)"
+fi
+
+if ! printf '%s' "$text" | curl -fsS -m 10 -X POST \
+    -H 'Content-Type: text/plain; charset=utf-8' --data-binary @- \
+    "$URL/speak" > /dev/null 2>&1; then
+    echo "speak: could not reach the voice listener at $URL. Start voice-listener on the Mac." >&2
+    exit 1
+fi

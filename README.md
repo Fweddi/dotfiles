@@ -15,6 +15,9 @@ On the host, run `./install-host.sh` from the repo root to link `~/.config/deven
 - `copilot/mcp-config.json`: linked to `~/.copilot/mcp-config.json` (Figma MCP server; OAuth login is still needed in each new container)
 - `bin/copilot-image-paste`: linked to `~/.local/bin`; pastes a clipboard image into Copilot CLI running in a devcontainer (needs Ghostty with `macos-applescript = true`, and `brew install pngpaste`)
 - `bin/figma-sync`: linked to `~/.local/bin` (host and container); after `gh auth login`, clones the private [Fweddi/figma-notes](https://github.com/Fweddi/figma-notes) repo (Figma team IDs, file tree, design system notes and `figma-tree`) to `~/figma-notes`
+- `bin/voice-listener`: linked to `~/.local/bin` on the Mac; run it in a Mac terminal (Node 18+) to speak text sent from the container, using Gradium (voice "Ruben" by default) and falling back to macOS `say` if Gradium fails. Needs a Gradium API key in `$GRADIUM_API_KEY` or the keychain (`security add-generic-password -s gradium-api-key -a "$USER" -w`). Optional settings in `~/.config/voice-listener/config.json`: `voice`, `speed`, `fallbackVoice`, `port`, `maxChars`
+- `bin/speak`: linked to `~/.local/bin` in the container; `speak "text"` sends text to the voice-listener on the Mac (`speak --stop` cuts it off)
+- `copilot/skills/voice-tutor/SKILL.md`: linked to `~/.copilot/skills/voice-tutor`; spoken replies via `speak`, on when you ask for voice mode and off on "voice off"
 - `bin/xclip`: linked to `~/.local/bin` in the container; copies stdin to the host clipboard via OSC 52 (no display needed), so `gh auth login` can copy its one-time code
 - `home/.hammerspoon/init.lua`: linked to `~/.hammerspoon/init.lua`; binds Cmd-V in Ghostty and VS Code to the script (`brew install --cask hammerspoon`, then grant it Accessibility access)
 - `install-devcontainer.sh`: run by devenv inside the container

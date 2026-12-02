@@ -13,3 +13,5 @@ mkdir -p ~/.hammerspoon
 ln -sf "$PWD/home/.hammerspoon/init.lua" ~/.hammerspoon/init.lua
 
 ln -sf "$PWD/bin/figma-sync" ~/.local/bin/figma-sync
+
+ln -sf "$PWD/bin/voice-listener" ~/.local/bin/voice-listener

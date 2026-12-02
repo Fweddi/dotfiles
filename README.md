@@ -24,6 +24,7 @@ On the host, run `./install-host.sh` from the repo root to link `~/.config/deven
 - `bin/speak`: linked to `~/.local/bin` in the container; `speak "text"` sends text to the voice-listener on the Mac (`speak --stop` cuts it off)
 - `copilot/skills/handover/SKILL.md`: linked to `~/.copilot/skills/handover`; writes and reads session handover notes in `~/vault`, which must be a bind mount of a folder from the Mac added to the devcontainer's `mounts` (for example `{"source": "/Users/freddie_preece/Documents/Obsidian/Handovers", "target": "/home/vscode/vault", "type": "bind"}`)
 - `copilot/skills/voice-tutor/SKILL.md`: linked to `~/.copilot/skills/voice-tutor`; spoken replies via `speak`, on when you ask for voice mode and off on "voice off"
+- `bin/oauth-callback`: linked to `~/.local/bin` in the container; run it in a second terminal while a login such as `/mcp` is waiting, paste the failed redirect URL from the browser, and it sends it to the local callback listener
 - `bin/xclip`: linked to `~/.local/bin` in the container; copies stdin to the Mac clipboard through the clipboard-listener, falling back to OSC 52 (no display needed), so `gh auth login` can copy its one-time code
 - `home/.hammerspoon/init.lua`: linked to `~/.hammerspoon/init.lua`; binds Cmd-V in Ghostty and VS Code to the script (`brew install --cask hammerspoon`, then grant it Accessibility access)
 - `install-devcontainer.sh`: run by devenv inside the container

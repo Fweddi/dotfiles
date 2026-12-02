@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Finish an OAuth login (for example `/mcp` in Copilot CLI) whose browser redirect can't reach the container.
+# Run it in a second terminal while the CLI's login screen is still open, then paste the redirect URL from the browser.
+# Pasting at a prompt keeps the `&` characters in the URL from being treated as shell syntax.
+set -euo pipefail
+
+read -r -p "Paste the redirect URL: " url
+
+# The code in the URL should only ever go to the local callback listener.
+case "$url" in
+    http://127.0.0.1:* | http://localhost:*) ;;
+    *)
+        echo "oauth-callback: the URL must start with http://127.0.0.1: or http://localhost:" >&2
+        exit 1
+        ;;
+esac
+
+if curl -sS -m 10 -o /dev/null "$url"; then
+    echo "Sent. Check the CLI for the login result."
+else
+    echo "oauth-callback: nothing is listening there. Keep the CLI's login screen open and start /mcp again." >&2
+    exit 1
+fi

@@ -55,8 +55,8 @@ async function listVoices(filter) {
     process.exit(1);
   }
   for (const v of await res.json()) {
-    const line = JSON.stringify(v);
-    if (line.toLowerCase().includes(filter.toLowerCase())) console.log(line);
+    if (!JSON.stringify(v).toLowerCase().includes(filter.toLowerCase())) continue;
+    console.log(`${v.name} (${v.uid}) ${v.locale} ${v.gender}, ${v.age}\n  ${v.description}\n`);
   }
   process.exit(0);
 }

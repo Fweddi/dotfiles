@@ -1,15 +1,15 @@
 ---
 name: "handover"
-description: "Write or read session handover notes in the Obsidian vault mounted at ~/vault, so work survives dev container rebuilds and fresh sessions. Use when the user asks for a handover, to save where we are, to wrap up the session, or to pick up from the last handover."
+description: "Write or read session handover notes in the private Fweddi/handovers repo cloned at ~/handovers, so work survives dev container rebuilds and fresh sessions. Use when the user asks for a handover, to save where we are, to wrap up the session, or to pick up from the last handover."
 ---
 
 # Handover
 
-Handover notes live in `~/vault`, a folder mounted from the user's Mac, so they outlive the container. If `~/vault` does not exist or is not writable, say so once and offer to write the note to `plans/` in the repository root instead.
+Handover notes live in the private `Fweddi/handovers` repository, cloned to `~/handovers`, so they outlive the container. Run `handover-sync` first to clone or update it. If that fails, say so once and offer to write the note to `plans/` in the current repository instead.
 
 ## Writing a handover
 
-Keep one file per repository and session in `~/vault/<repo-name>/`, named `YYYY-MM-DD-HHMM-<short-topic>.md`, and rewrite that same file on later updates in the session. Note its name once you have chosen it so you can find it again after compaction. Use these sections and keep each to a few lines:
+Keep one file per repository and session in `~/handovers/<repo-name>/`, named `YYYY-MM-DD-HHMM-<short-topic>.md`, and rewrite that same file on later updates in the session. Note its name once you have chosen it so you can find it again after compaction. Use these sections and keep each to a few lines:
 
 - **Goal**: what the work is for.
 - **State**: what is done, what is half done, and the branch or PR it is on.
@@ -17,8 +17,8 @@ Keep one file per repository and session in `~/vault/<repo-name>/`, named `YYYY-
 - **Next steps**: the first thing to do when resuming.
 - **Pointers**: key files, commands and links, with enough detail to find them again.
 
-Link related notes with Obsidian `[[wikilinks]]`. Never put secrets, tokens or credentials in a note.
+Never put secrets, tokens or credentials in a note. After writing, run `git -C ~/handovers add -A`, commit with a short message, and `git -C ~/handovers push`.
 
 ## Picking up
 
-When the user asks to continue, list the newest notes for the current repository in `~/vault/<repo-name>/`, read the latest one, and summarise the goal and next steps before doing any work.
+Run `handover-sync`, list the newest notes for the current repository in `~/handovers/<repo-name>/`, read the latest one, and summarise the goal and next steps before doing any work.

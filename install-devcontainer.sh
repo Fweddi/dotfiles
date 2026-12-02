@@ -32,6 +32,9 @@ ln -sf "$DOTFILES_DIR/bin/xclip" ~/.local/bin/xclip
 # Figma data lives in a private repo, so it is fetched after `gh auth login` by running `figma-sync`.
 ln -sf "$DOTFILES_DIR/bin/figma-sync" ~/.local/bin/figma-sync
 
+# Handover notes live in the private Fweddi/handovers repo, which `handover-sync` clones to ~/handovers.
+ln -sf "$DOTFILES_DIR/bin/handover-sync" ~/.local/bin/handover-sync
+
 # `speak` plays text on the Mac through the voice-listener; the voice-tutor skill uses it.
 ln -sf "$DOTFILES_DIR/bin/speak" ~/.local/bin/speak
 ln -sfn "$DOTFILES_DIR/copilot/skills/voice-tutor" ~/.copilot/skills/voice-tutor

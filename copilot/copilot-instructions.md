@@ -40,4 +40,4 @@ Unless any of the file modification you intend to do are repetitive or scriptabl
 
 I may manually edit some files between prompts to adjust the output. Don't overwrite these changes; but if you see a critical issue, flag to me.
 
-If `~/vault` exists, keep one handover note for the current session up to date using the `handover` skill, rewriting the same file rather than adding new ones. Refresh it after a commit or push, after a decision between options, when the task changes, and when I say I'm about to rebuild or stop.
+Handover notes live in the private Fweddi/handovers repo, cloned to `~/handovers`. At the start of every session, run `handover-sync` (skip silently if `gh auth status` fails), then read the newest note for the current repository in `~/handovers/<repo-name>/` and mention its goal and next steps briefly. Keep one handover note for the current session up to date using the `handover` skill, rewriting the same file rather than adding new ones, and commit and push it to that repo. Refresh it after a commit or push, after a decision between options, when the task changes, and when I say I'm about to rebuild or stop.

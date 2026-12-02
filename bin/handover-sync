@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Clone or update the private Fweddi/handovers repo into ~/handovers.
+# Needs `gh auth login` first, so it can't run during devcontainer creation.
+set -euo pipefail
+
+DIR="$HOME/handovers"
+if [ -d "$DIR/.git" ]; then
+    git -C "$DIR" pull --ff-only
+else
+    gh repo clone Fweddi/handovers "$DIR"
+fi

@@ -5,7 +5,7 @@
 //
 // Needs Node 18+ and a Gradium API key, from $GRADIUM_API_KEY or the macOS keychain:
 //   security add-generic-password -s gradium-api-key -a "$USER" -w
-// Optional config: ~/.config/voice-listener/config.json, e.g. {"voice": "Ruben", "speed": 0}
+// Optional config: ~/.config/voice-listener/config.json, e.g. {"voice": "Reuben", "speed": 0}
 "use strict";
 
 const http = require("http");
@@ -23,7 +23,7 @@ try {
 const config = {
   port: Number(process.env.VOICE_PORT || fileConfig.port || 8765),
   // A voice name from the Gradium library, or a voice id.
-  voice: process.env.VOICE_NAME || fileConfig.voice || "Ruben",
+  voice: process.env.VOICE_NAME || fileConfig.voice || "Reuben",
   // Gradium padding_bonus: negative is faster, positive is slower (-2 to 4).
   speed: Number(fileConfig.speed || 0),
   fallbackVoice: fileConfig.fallbackVoice || "Daniel",

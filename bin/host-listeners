@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+// Run on the Mac. Starts voice-listener, clipboard-listener and keep-awake-listener in one
+// terminal, each as its own process, and stops them all on ctrl+c.
+"use strict";
+
+const { spawn } = require("child_process");
+const path = require("path");
+const readline = require("readline");
+
+const names = ["voice-listener", "clipboard-listener", "keep-awake-listener"];
+const width = Math.max(...names.map((n) => n.length));
+
+const children = names.map((name) => {
+  const child = spawn(process.execPath, [path.join(__dirname, name)], { stdio: ["ignore", "pipe", "pipe"] });
+  for (const stream of [child.stdout, child.stderr]) {
+    readline.createInterface({ input: stream }).on("line", (line) => console.log(`${name.padEnd(width)} ${line}`));
+  }
+  child.on("exit", (code, signal) => {
+    if (!stopping) console.log(`${name.padEnd(width)} exited (${signal || code})`);
+  });
+  return child;
+});
+
+let stopping = false;
+function stop() {
+  stopping = true;
+  children.forEach((c) => c.kill());
+  setTimeout(() => process.exit(0), 500);
+}
+process.on("SIGINT", stop);
+process.on("SIGTERM", stop);

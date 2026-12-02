@@ -15,6 +15,7 @@ On the host, run `./install-host.sh` from the repo root to link `~/.config/deven
 - `copilot/mcp-config.json`: linked to `~/.copilot/mcp-config.json` (Figma MCP server; OAuth login is still needed in each new container)
 - `bin/copilot-image-paste`: linked to `~/.local/bin`; pastes a clipboard image into Copilot CLI running in a devcontainer (needs Ghostty with `macos-applescript = true`, and `brew install pngpaste`)
 - `bin/figma-sync`: linked to `~/.local/bin` (host and container); after `gh auth login`, clones the private [Fweddi/figma-notes](https://github.com/Fweddi/figma-notes) repo (Figma team IDs, file tree, design system notes and `figma-tree`) to `~/figma-notes`
+- `bin/host-listeners`: linked to `~/.local/bin` on the Mac; starts `voice-listener`, `clipboard-listener` and `keep-awake-listener` together in one terminal and stops them all on ctrl+c. Each can still be run on its own
 - `bin/lib/host-listener.js`: the HTTP server, body reading and logging shared by `voice-listener`, `clipboard-listener` and `keep-awake-listener`, so each of them only defines its routes
 - `bin/keep-awake-listener`: linked to `~/.local/bin` on the Mac; run it in a Mac terminal (Node 18+) to keep the Mac awake with `caffeinate -i` while the container asks for it (port 8767, or `$KEEP_AWAKE_PORT`); a hold lapses after two minutes unless renewed
 - `bin/systemd-inhibit`: linked to `~/.local/bin` in the container; stands in for the real command that Copilot CLI's `/keep-alive` (`/caffeinate`) runs, and asks the keep-awake-listener to keep the Mac awake

@@ -21,4 +21,4 @@ Never put secrets, tokens or credentials in a note. After writing, run `git -C ~
 
 ## Picking up
 
-Run `handover-sync`, list the newest notes for the current repository in `~/handovers/<repo-name>/`, read the latest one, and summarise the goal and next steps before doing any work.
+Run `handover-sync` and list the newest notes for the current repository in `~/handovers/<repo-name>/`. Several sessions can write to the same repository, so never assume the latest note is the right one: ask which to continue if the user has not said. Read the chosen note, summarise its goal and next steps, and from then on rewrite that same file instead of creating a new one.

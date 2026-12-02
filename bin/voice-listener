@@ -45,6 +45,23 @@ function getApiKey() {
   });
 }
 
+// `voice-listener --voices [text]` prints catalogue voices (optionally filtered) and exits.
+if (process.argv[2] === "--voices") {
+  const filter = (process.argv[3] || "").toLowerCase();
+  const res = await fetch(`${config.apiBase}/voices/?include_catalog=true&limit=500`, {
+    headers: { "x-api-key": await getApiKey() },
+  });
+  if (!res.ok) {
+    console.error(`listing voices failed: HTTP ${res.status}`);
+    process.exit(1);
+  }
+  for (const v of await res.json()) {
+    const line = JSON.stringify(v);
+    if (line.toLowerCase().includes(filter)) console.log(line);
+  }
+  process.exit(0);
+}
+
 let voiceIdPromise = null;
 
 async function resolveVoiceId(apiKey) {

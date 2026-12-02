@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Clone or update the private Fweddi/figma-notes repo into ~/figma-notes.
+# Needs `gh auth login` first, so it can't run during devcontainer creation.
+set -euo pipefail
+
+DIR="$HOME/figma-notes"
+if [ -d "$DIR/.git" ]; then
+    git -C "$DIR" pull --ff-only
+else
+    gh repo clone Fweddi/figma-notes "$DIR"
+fi
+mkdir -p ~/.local/bin
+ln -sf "$DIR/bin/figma-tree" ~/.local/bin/figma-tree

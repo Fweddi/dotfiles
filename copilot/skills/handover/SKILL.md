@@ -9,7 +9,7 @@ Handover notes live in `~/vault`, a folder mounted from the user's Mac, so they 
 
 ## Writing a handover
 
-Write one markdown file per repository and session in `~/vault/<repo-name>/`, named `YYYY-MM-DD-HHMM-<short-topic>.md`. Use these sections and keep each to a few lines:
+Keep one file per repository and session in `~/vault/<repo-name>/`, named `YYYY-MM-DD-HHMM-<short-topic>.md`, and rewrite that same file on later updates in the session. Note its name once you have chosen it so you can find it again after compaction. Use these sections and keep each to a few lines:
 
 - **Goal**: what the work is for.
 - **State**: what is done, what is half done, and the branch or PR it is on.

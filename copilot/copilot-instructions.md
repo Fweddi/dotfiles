@@ -39,3 +39,5 @@ You will not respond to any question or comment on PRs, unless explicitly reques
 Unless any of the file modification you intend to do are repetitive or scriptable, you'll use your tools to edit files rather than complicated command lines.
 
 I may manually edit some files between prompts to adjust the output. Don't overwrite these changes; but if you see a critical issue, flag to me.
+
+If `~/vault` exists, keep one handover note for the current session up to date using the `handover` skill, rewriting the same file rather than adding new ones. Refresh it after a commit or push, after a decision between options, when the task changes, and when I say I'm about to rebuild or stop.

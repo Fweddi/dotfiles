@@ -59,7 +59,10 @@ async function resolveVoiceId(apiKey) {
   const match =
     voices.find((v) => v.name.toLowerCase() === wanted) ||
     voices.find((v) => v.name.toLowerCase().startsWith(wanted));
-  if (!match) throw new Error(`no Gradium voice named "${config.voice}"`);
+  if (!match) {
+    const names = voices.map((v) => v.name).join(", ");
+    throw new Error(`no Gradium voice named "${config.voice}"; available: ${names}`);
+  }
   log(`voice "${match.name}" -> ${match.uid}`);
   return match.uid;
 }

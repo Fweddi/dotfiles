@@ -27,3 +27,6 @@ ln -sf "$DOTFILES_DIR/copilot/mcp-config.json" ~/.copilot/mcp-config.json
 # gh and others copy to the clipboard via xclip, which can't work without a display.
 mkdir -p ~/.local/bin
 ln -sf "$DOTFILES_DIR/bin/xclip" ~/.local/bin/xclip
+
+# Figma data lives in a private repo, so it is fetched after `gh auth login` by running `figma-sync`.
+ln -sf "$DOTFILES_DIR/bin/figma-sync" ~/.local/bin/figma-sync

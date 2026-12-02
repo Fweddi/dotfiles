@@ -12,4 +12,4 @@ ln -sf "$PWD/bin/copilot-image-paste" ~/.local/bin/copilot-image-paste
 mkdir -p ~/.hammerspoon
 ln -sf "$PWD/home/.hammerspoon/init.lua" ~/.hammerspoon/init.lua
 
-ln -sf "$PWD/bin/figma-tree" ~/.local/bin/figma-tree
+ln -sf "$PWD/bin/figma-sync" ~/.local/bin/figma-sync

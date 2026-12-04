@@ -24,13 +24,14 @@ Check which design system a project already uses before adding UI, and don't mix
 Private Figma reference notes (team IDs, file tree, design system and token notes) live in `~/figma-notes`. The first time a task involves Figma in a session, run `figma-sync` (clones or updates that repo; needs `gh` to be authenticated, so skip silently if `gh auth status` fails), then read the relevant notes from `~/figma-notes` before looking things up elsewhere.
 
 If the Figma MCP is available, inspect the design before writing UI code.
-- When editing in Figma, never edit anything in place, including your own earlier clones: clone the latest version for every edit (each change gets a fresh clone) so every previous version stays intact.
+- When editing in Figma, never edit anything in place, including your own earlier clones: clone the latest version for every edit (each change gets a fresh clone) so every previous version stays intact. Place each clone on the same Figma page as the frame it was cloned from, next to it, unless I name a different page, so frames don't end up scattered across pages.
 - Identify the design system from the Figma file's libraries (`get_libraries`). Stand files subscribe to "Stand: Colour/Typography/Spacing/Size/Radius/Grid" libraries, and "Stand: Editorial tool Design System" holds the components. Core, Web and Apps libraries belong to the previous reader-facing system (Source); check the libraries for Pulse ones before assuming Source. Pulse files subscribe to "◎ Pulse global: Colour primitives", "◎ Pulse global: Spacing, padding, radius" and "◎ Pulse global: Typography primitives" libraries, with semantic files such as "Pulse: Fronts semantic". The Pulse work lives in the "Pulse - WIP" folder of the "00 Source: The Guardian Design system" team.
 - Use `get_variable_defs` on a node to read its variable bindings, and `get_design_context` for structure.
 - Map Figma variables to the project's tokens instead of copying raw values. Stand tokens are CSS variables with a `--semantic-colors-` or `--base-` prefix, but the rest of the name is not always a direct flattening, e.g. `fill/accent-strong` → `--semantic-colors-fill-accent-strong`, `spacing-12` → `--base-spacing-12-px`, `corner-radius-4` → `--base-radius-corner4-px`, `size/14-px` → `--base-typography-size-14-px`. Always grep the installed package for the exact name.
 - Map Figma components to existing Stand, Pulse or Source components first. Only build custom ones when none fit.
 - Never hard-code hex values, px sizes or font stacks from Figma. If a value has no matching token, flag it.
 - Stand/Pulse/Source win on components and tokens, Figma wins on layout and content.
+- At the end of every Figma prototype or design you make, give the direct link to it (file URL with the `node-id` of the new frame) in the final summary.
 
 Please follow the recommendations on how to develop software in the Guardian outlined in https://github.com/guardian/recommendations and https://github.com/guardian/security-recommendations.
 

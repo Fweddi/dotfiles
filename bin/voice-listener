@@ -51,8 +51,10 @@ async function synthesize(text, dir) {
     "--output_path", dir,
     "--file_prefix", "speech",
   ];
+  let stderr = "";
   const code = await new Promise((resolve) => {
-    const child = spawn(config.ttsCommand, args, { stdio: "ignore", timeout: 120000 });
+    const child = spawn(config.ttsCommand, args, { stdio: ["ignore", "ignore", "pipe"], timeout: 120000 });
+    child.stderr.on("data", (chunk) => (stderr = (stderr + chunk).slice(-1500)));
     child.on("error", (err) => {
       log(`${config.ttsCommand} failed: ${err.message}`);
       resolve(1);
@@ -60,7 +62,9 @@ async function synthesize(text, dir) {
     child.on("close", resolve);
   });
   const files = fs.readdirSync(dir).filter((f) => f.endsWith(".wav")).sort();
-  if (code !== 0 || !files.length) throw new Error(`${config.ttsCommand} exited with ${code}`);
+  if (code !== 0 || !files.length) {
+    throw new Error(`${config.ttsCommand} exited with ${code}: ${stderr.trim().split("\n").slice(-6).join(" | ")}`);
+  }
   return files.map((f) => path.join(dir, f));
 }
 

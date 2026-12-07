@@ -21,7 +21,7 @@ try {
   fileConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
 } catch {}
 
-const voice = process.env.VOICE_NAME || fileConfig.voice || "bf_emma";
+const voice = process.env.VOICE_NAME || fileConfig.voice || "bm_fable";
 
 const config = {
   port: Number(process.env.VOICE_PORT || fileConfig.port || 8765),

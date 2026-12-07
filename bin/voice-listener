@@ -1,17 +1,18 @@
 #!/usr/bin/env node
 // Run on the Mac (not in the devcontainer). Receives text from `speak` in the
-// container, turns it into speech with Gradium and plays it through the Mac's speakers.
-// If Gradium fails (no credits, no network, bad key), falls back to the macOS `say` command.
+// container, turns it into speech with Kokoro running locally through mlx-audio and plays it
+// through the Mac's speakers. Nothing leaves the Mac. If Kokoro fails, falls back to the
+// macOS `say` command.
 //
-// Needs Node 18+ and a Gradium API key, from $GRADIUM_API_KEY or the macOS keychain:
-//   security add-generic-password -s gradium-api-key -a "$USER" -w
-// Optional config: ~/.config/voice-listener/config.json, e.g. {"voice": "Reuben", "speed": 0}
+// Needs Node 18+ and mlx-audio (the first reply downloads the Kokoro model):
+//   uv tool install --force mlx-audio --prerelease=allow
+// Optional config: ~/.config/voice-listener/config.json, e.g. {"voice": "bf_emma", "speed": 1}
 "use strict";
 
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { spawn, execFile } = require("child_process");
+const { spawn } = require("child_process");
 const { createListener, readBody, log } = require("./lib/host-listener");
 
 const configPath = path.join(os.homedir(), ".config", "voice-listener", "config.json");
@@ -20,85 +21,47 @@ try {
   fileConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
 } catch {}
 
+const voice = process.env.VOICE_NAME || fileConfig.voice || "bf_emma";
+
 const config = {
   port: Number(process.env.VOICE_PORT || fileConfig.port || 8765),
-  // A voice name from the Gradium library, or a voice id.
-  voice: process.env.VOICE_NAME || fileConfig.voice || "Reuben",
-  // Gradium padding_bonus: negative is faster, positive is slower (-2 to 4).
-  speed: Number(fileConfig.speed || 0),
+  // A Kokoro voice. The first letter is the accent (a = American, b = British) and the
+  // second the gender, e.g. bf_emma, bm_george, af_heart.
+  voice,
+  // Must match the accent of the voice: "b" for British voices, "a" for American.
+  langCode: fileConfig.langCode || voice[0],
+  model: fileConfig.model || "mlx-community/Kokoro-82M-bf16",
+  speed: Number(fileConfig.speed || 1),
   fallbackVoice: fileConfig.fallbackVoice || "Daniel",
-  // Protects the monthly credits from an accidentally long reply.
   maxChars: Number(fileConfig.maxChars || 600),
-  apiBase: process.env.GRADIUM_API_BASE || "https://api.gradium.ai/api",
+  ttsCommand: process.env.VOICE_TTS_COMMAND || "mlx_audio.tts.generate",
   player: process.env.VOICE_PLAYER || "afplay",
   sayCommand: process.env.VOICE_SAY_COMMAND || "say",
 };
 
-function getApiKey() {
-  if (process.env.GRADIUM_API_KEY) return Promise.resolve(process.env.GRADIUM_API_KEY);
-  return new Promise((resolve) => {
-    execFile("security", ["find-generic-password", "-s", "gradium-api-key", "-w"], (err, out) =>
-      resolve(err ? "" : out.trim()),
-    );
-  });
-}
-
-// `voice-listener --voices [text]` prints catalogue voices (optionally filtered) and exits.
-async function listVoices(filter) {
-  const res = await fetch(`${config.apiBase}/voices/?include_catalog=true&limit=500`, {
-    headers: { "x-api-key": await getApiKey() },
-  });
-  if (!res.ok) {
-    console.error(`listing voices failed: HTTP ${res.status}`);
-    process.exit(1);
-  }
-  for (const v of await res.json()) {
-    if (!JSON.stringify(v).toLowerCase().includes(filter.toLowerCase())) continue;
-    console.log(`${v.name} (${v.uid}) ${v.locale} ${v.gender}, ${v.age}\n  ${v.description}\n`);
-  }
-  process.exit(0);
-}
-
-
-let voiceIdPromise = null;
-
-async function resolveVoiceId(apiKey) {
-  if (/^[A-Za-z0-9_-]{16}$/.test(config.voice)) return config.voice;
-  const res = await fetch(`${config.apiBase}/voices/?include_catalog=true&limit=500`, {
-    headers: { "x-api-key": apiKey },
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!res.ok) throw new Error(`listing voices failed: HTTP ${res.status}`);
-  const voices = await res.json();
-  const wanted = config.voice.toLowerCase();
-  const match =
-    voices.find((v) => v.name.toLowerCase() === wanted) ||
-    voices.find((v) => v.name.toLowerCase().startsWith(wanted));
-  if (!match) {
-    const names = voices.map((v) => v.name).join(", ");
-    throw new Error(`no Gradium voice named "${config.voice}"; available: ${names}`);
-  }
-  log(`voice "${match.name}" -> ${match.uid}`);
-  return match.uid;
-}
-
-async function synthesize(text, apiKey) {
-  if (!voiceIdPromise) {
-    voiceIdPromise = resolveVoiceId(apiKey).catch((err) => {
-      voiceIdPromise = null;
-      throw err;
+// Runs mlx-audio, which writes one or more wav files into `dir`, and returns them in order.
+// The first run is slow because the model has to download.
+async function synthesize(text, dir) {
+  const args = [
+    "--model", config.model,
+    "--text", text,
+    "--voice", config.voice,
+    "--lang_code", config.langCode,
+    "--speed", String(config.speed),
+    "--output_path", dir,
+    "--file_prefix", "speech",
+  ];
+  const code = await new Promise((resolve) => {
+    const child = spawn(config.ttsCommand, args, { stdio: "ignore", timeout: 120000 });
+    child.on("error", (err) => {
+      log(`${config.ttsCommand} failed: ${err.message}`);
+      resolve(1);
     });
-  }
-  const body = { text, voice_id: await voiceIdPromise, output_format: "wav", only_audio: true };
-  if (config.speed) body.json_config = { padding_bonus: config.speed };
-  const res = await fetch(`${config.apiBase}/speech/tts`, {
-    method: "POST",
-    headers: { "x-api-key": apiKey, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(20000),
+    child.on("close", resolve);
   });
-  if (!res.ok) throw new Error(`TTS failed: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
-  return Buffer.from(await res.arrayBuffer());
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith(".wav")).sort();
+  if (code !== 0 || !files.length) throw new Error(`${config.ttsCommand} exited with ${code}`);
+  return files.map((f) => path.join(dir, f));
 }
 
 let current = null;
@@ -122,20 +85,14 @@ function run(command, args, input) {
 }
 
 async function speakOne(text) {
-  const apiKey = await getApiKey();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "voice-"));
   try {
-    if (!apiKey) throw new Error("no Gradium API key found");
-    const audio = await synthesize(text, apiKey);
-    const file = path.join(os.tmpdir(), `voice-${process.pid}-${Date.now()}.wav`);
-    fs.writeFileSync(file, audio);
-    try {
-      await run(config.player, [file]);
-    } finally {
-      fs.rmSync(file, { force: true });
-    }
+    for (const file of await synthesize(text, dir)) await run(config.player, [file]);
   } catch (err) {
     log(`falling back to "${config.sayCommand}": ${err.message}`);
     await run(config.sayCommand, ["-v", config.fallbackVoice], text);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 }
 
@@ -161,7 +118,7 @@ function clean(text) {
 }
 
 const server = createListener({
-  "GET /health": async () => [200, { ok: true, voice: config.voice, hasKey: Boolean(await getApiKey()) }],
+  "GET /health": async () => [200, { ok: true, voice: config.voice }],
   "POST /stop": async () => {
     queue.length = 0;
     if (current) current.kill();
@@ -178,13 +135,6 @@ const server = createListener({
   },
 });
 
-if (process.argv[2] === "--voices") {
-  listVoices(process.argv[3] || "");
-} else {
-  server.listen(config.port, "127.0.0.1", async () => {
-    log(`voice-listener on http://127.0.0.1:${config.port}, voice "${config.voice}"`);
-    if (!(await getApiKey())) {
-      log("WARNING: no Gradium API key found, so replies will use the macOS `say` fallback.");
-    }
-  });
-}
+server.listen(config.port, "127.0.0.1", () => {
+  log(`voice-listener on http://127.0.0.1:${config.port}, voice "${config.voice}"`);
+});

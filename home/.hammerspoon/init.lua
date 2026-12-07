@@ -1,4 +1,4 @@
--- Cmd-V in Ghostty or VS Code runs copilot-image-paste when the clipboard holds an image
+-- Cmd-V in Ghostty or VS Code runs copilot-image-paste only when the clipboard holds an image
 local script = os.getenv("HOME") .. "/.local/bin/copilot-image-paste"
 local apps = { ["com.mitchellh.ghostty"] = true, ["com.microsoft.VSCode"] = true }
 
@@ -14,8 +14,9 @@ pasteHotkey = hs.hotkey.new({ "cmd" }, "v", function()
   local app = hs.application.frontmostApplication()
   local bundleID = app:bundleID()
 
-  -- VS Code can't take text from the script, so let it handle plain pastes itself
-  if bundleID == "com.microsoft.VSCode" and not clipboardHasImage() then
+  -- Plain text is pasted natively, because the script reads the clipboard late and tools that
+  -- restore it right after pasting (such as Handy) would otherwise paste the old content
+  if not clipboardHasImage() then
     pasteHotkey:disable()
     hs.eventtap.keyStroke({ "cmd" }, "v", 0, app)
     pasteHotkey:enable()

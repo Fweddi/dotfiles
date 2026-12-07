@@ -5,7 +5,7 @@
 // macOS `say` command.
 //
 // Needs Node 18+ and mlx-audio (the first reply downloads the Kokoro model):
-//   uv tool install --force mlx-audio --prerelease=allow --with 'misaki[en]' --with pip
+//   uv tool install --force mlx-audio --prerelease=allow --python 3.12 --with 'misaki[en]' --with 'spacy<4' --with pip
 // Optional config: ~/.config/voice-listener/config.json, e.g. {"voice": "bf_emma", "speed": 1}
 "use strict";
 

@@ -54,8 +54,14 @@ if ! command -v pngpaste >/dev/null 2>&1; then
     exit 1
 fi
 
-if ! pngpaste "$temp_dir/image.png" >/dev/null 2>&1; then
+if ! pngpaste "$temp_dir/image.png" 2>"$temp_dir/pngpaste-error"; then
     pbpaste >"$temp_dir/prompt.txt"
+    # Reading an empty file as text fails in AppleScript, so an image-only clipboard stops here
+    if ! test -s "$temp_dir/prompt.txt"; then
+        cat "$temp_dir/pngpaste-error" >&2
+        notify "pngpaste could not export the clipboard image."
+        exit 1
+    fi
     paste_text_file "$temp_dir/prompt.txt"
     exit 0
 fi

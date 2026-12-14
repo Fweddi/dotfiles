@@ -27,13 +27,11 @@ APPLESCRIPT
         }
         return 0
     fi
-    osascript - "$1" <<'APPLESCRIPT' || {
+    osascript - "$(cat "$1")" <<'APPLESCRIPT' || {
 on run argv
-    set promptFile to POSIX file (item 1 of argv)
-    set promptText to read promptFile as «class utf8»
     tell application "Ghostty"
         set activeTerminal to focused terminal of selected tab of front window
-        input text promptText to activeTerminal
+        input text (item 1 of argv) to activeTerminal
     end tell
 end run
 APPLESCRIPT

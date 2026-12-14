@@ -22,7 +22,7 @@ pasteHotkey = hs.hotkey.new({ "cmd" }, "v", function()
     return
   end
 
-  print("copilot-image-paste: clipboard image in " .. bundleID)
+  print("copilot-image-paste: running for " .. bundleID)
   hs.task.new(script, function(code, _, stderr)
     print("copilot-image-paste exited " .. code .. ": " .. stderr)
   end, { bundleID }):start()
